@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Premium Tax Pro</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Kanit:wght@200;300;400;500;600&display=swap" rel="stylesheet">
+    <style>
+        body { 
+            font-family: 'Kanit', sans-serif; 
+            background: #f8fafc;
+            -webkit-tap-highlight-color: transparent;
+        }
+        .page { display: none; min-height: calc(100vh - 80px); animation: fadeIn 0.3s ease-out; }
+        .page.active { display: block; }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .nav-item.active { color: #4F46E5; }
+        .nav-item.active svg { stroke: #4F46E5; fill: rgba(79, 70, 229, 0.1); }
+        
+        .gradient-card {
+            background: linear-gradient(135deg, #4F46E5 0%, #7C3AED 100%);
+        }
+        
+        .glass-effect {
+            background: rgba(255, 255, 255, 0.9);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+       input:focus {
+    outline: none; /* ลบเส้นขอบเดิมของเบราว์เซอร์ออก */
+    border-color: #4F46E5; /* สีขอบเมื่อคลิก */
+    box-shadow: 0 0 0 4px rgba(79, 70, 229, 0.1); /* สร้างวงแหวนจางๆ รอบนอก */
+}
+        /* ซ่อน Scrollbar */
+        ::-webkit-scrollbar { display: none; }
+    </style>
+</head>
+<body class="max-w-md mx-auto bg-slate-50 min-h-screen relative overflow-x-hidden">
+
+    <main id="main-content" class="pb-24">
+        
+        <section id="calc-page" class="page active p-6">
+            <header class="mt-4 mb-8">
+                <h1 class="text-3xl font-bold text-slate-800">Tax<span class="text-indigo-600">Pro</span></h1>
+                <p class="text-slate-500 font-light text-sm">วางแผนภาษีปี 2569 อย่างมืออาชีพ</p>
+            </header>
+            
+            <div class="gradient-card rounded-[2.5rem] p-8 text-white shadow-2xl shadow-indigo-200 mb-8 relative overflow-hidden">
+                <div class="relative z-10">
+                    <p class="text-indigo-100 text-sm font-light mb-1">ภาษีที่ต้องชำระทั้งหมด</p>
+                    <div class="flex items-baseline">
+                        <span id="tax-result" class="text-5xl font-bold tracking-tight">0.00</span>
+                        <span class="ml-2 text-indigo-200 text-lg">บาท</span>
+                    </div>
+                </div>
+                <div class="absolute -right-10 -bottom-10 w-40 h-40 bg-white opacity-10 rounded-full"></div>
+            </div>
+
+            <div class="space-y-5">
+                <div class="bg-white rounded-3xl p-5 shadow-sm border border-slate-100">
+                    <label class="block text-slate-400 text-xs font-medium uppercase tracking-wider mb-2 ml-1">รายได้ต่อปี (Annual Income)</label>
+                    <div class="relative">
+                        <span class="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400">฿</span>
+                        <input type="number" id="annual-income" inputmode="decimal" placeholder="0.00" 
+                            class="w-full pl-10 pr-4 py-3 bg-slate-50 rounded-2xl outline-none text-xl font-semibold text-slate-800 transition-all focus:bg-white focus:ring-2 focus:ring-indigo-100">
+                    </div>
+                </div>
+
+                <div class="bg-white rounded-3xl p-5 shadow-sm border border-slate-100">
+                    <label class="block text-slate-400 text-xs font-medium uppercase tracking-wider mb-2 ml-1">ค่าลดหย่อน (Deductions)</label>
+                    <div class="relative">
+                        <span class="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400">฿</span>
+                        <input type="number" id="deduction" inputmode="decimal" placeholder="0.00" 
+                            class="w-full pl-10 pr-4 py-3 bg-slate-50 rounded-2xl outline-none text-xl font-semibold text-slate-800 transition-all focus:bg-white focus:ring-2 focus:ring-indigo-100">
+                    </div>
+                </div>
+
+                <button onclick="calculateTax()" class="w-full bg-slate-900 text-white py-5 rounded-3xl font-semibold text-lg active:scale-[0.98] transition-all shadow-xl shadow-slate-200 flex justify-center items-center gap-2">
+                    <span>คำนวณภาษีใหม่</span>
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7l5 5m0 0l-5 5m5-5H6"></path></svg>
+                </button>
+            </div>
+        </section>
+
+        <section id="income-page" class="page p-6">
+            <div class="mt-4 mb-6">
+                <h2 class="text-2xl font-bold text-slate-800">รายได้รายเดือน</h2>
+                <p class="text-slate-400 text-sm">บันทึกเพื่อความแม่นยำ</p>
+            </div>
+            
+            <div class="bg-white rounded-[2rem] shadow-xl shadow-slate-100 border border-slate-100 overflow-hidden mb-6">
+                <div id="monthly-inputs-container" class="divide-y divide-slate-50">
+                    </div>
+            </div>
+            
+            <div class="bg-indigo-600 rounded-3xl p-6 flex justify-between items-center text-white shadow-lg shadow-indigo-100">
+                <div class="opacity-80 font-light">รวมทั้งปี</div>
+                <div id="total-monthly" class="text-2xl font-bold">0.00</div>
+            </div>
+        </section>
+
+        <section id="info-page" class="page p-6">
+            <div class="mt-4 mb-6">
+                <h2 class="text-2xl font-bold text-slate-800">ลดหย่อนภาษี</h2>
+                <p class="text-slate-400 text-sm">สิทธิประโยชน์ที่คุณควรใช้</p>
+            </div>
+            <div class="grid grid-cols-1 gap-4">
+                <div class="bg-white p-6 rounded-3xl shadow-sm border border-slate-100 flex items-center gap-4">
+                    <div class="w-12 h-12 bg-blue-100 rounded-2xl flex items-center justify-center text-blue-600 font-bold text-xl">👤</div>
+                    <div>
+                        <h4 class="font-bold text-slate-800">ส่วนตัว</h4>
+                        <p class="text-sm text-slate-500">60,000 บาท (สิทธิพื้นฐาน)</p>
+                    </div>
+                </div>
+                <div class="bg-white p-6 rounded-3xl shadow-sm border border-slate-100 flex items-center gap-4">
+                    <div class="w-12 h-12 bg-green-100 rounded-2xl flex items-center justify-center text-green-600 font-bold text-xl">🏥</div>
+                    <div>
+                        <h4 class="font-bold text-slate-800">ประกันสังคม</h4>
+                        <p class="text-sm text-slate-500">สูงสุด 9,000 บาท/ปี</p>
+                    </div>
+                </div>
+                <div class="bg-white p-6 rounded-3xl shadow-sm border border-slate-100 flex items-center gap-4">
+                    <div class="w-12 h-12 bg-purple-100 rounded-2xl flex items-center justify-center text-purple-600 font-bold text-xl">👶</div>
+                    <div>
+                        <h4 class="font-bold text-slate-800">บุตร</h4>
+                        <p class="text-sm text-slate-500">30,000 บาท/คน</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="profile-page" class="page p-6">
+            <div class="mt-10 text-center">
+                <div class="relative w-32 h-32 mx-auto mb-4">
+                    <div class="w-full h-full bg-gradient-to-tr from-indigo-500 to-purple-500 rounded-full flex items-center justify-center shadow-lg border-4 border-white">
+                        <svg class="w-16 h-16 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"></path></svg>
+                    </div>
+                    <button onclick="editName()" class="absolute bottom-0 right-0 bg-white p-2 rounded-full shadow-md text-indigo-600 border border-indigo-50">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z"></path></svg>
+                    </button>
+                </div>
+                <h3 id="display-name" class="text-2xl font-bold text-slate-800">คุณผู้ใช้งาน</h3>
+            </div>
+            
+            <div class="mt-8 space-y-4">
+                <div class="bg-white p-6 rounded-[2rem] flex justify-between items-center shadow-sm">
+                    <span class="text-slate-400">รายได้รวม</span>
+                    <span id="profile-salary" class="font-bold text-slate-800">0.00</span>
+                </div>
+                <div class="bg-white p-6 rounded-[2rem] flex justify-between items-center shadow-sm">
+                    <span class="text-slate-400">ภาษีสุทธิ</span>
+                    <span id="profile-tax" class="font-bold text-rose-500">0.00</span>
+                </div>
+                
+                <button onclick="clearData()" class="w-full py-4 text-rose-400 text-sm font-medium mt-10 hover:bg-rose-50 rounded-2xl transition-colors">ล้างข้อมูลและเริ่มต้นใหม่</button>
+            </div>
+        </section>
+
+    </main>
+
+    <nav class="fixed bottom-6 left-1/2 -translate-x-1/2 w-[90%] max-w-md bg-slate-900/95 backdrop-blur-lg rounded-[2.5rem] h-20 flex justify-around items-center px-4 z-50 shadow-2xl">
+        <button onclick="showPage('calc-page', this)" class="nav-item active flex flex-col items-center flex-1 transition-all">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 7h6m0 10v-3m-3 3h.01M9 17h.01M9 14h.01M12 14h.01M15 11h.01M12 11h.01M9 11h.01M7 21h10a2 2 0 002-2V5a2 2 0 00-2-2H7a2 2 0 00-2 2v14a2 2 0 002 2z"></path></svg>
+            <span class="text-[10px] mt-1 font-medium">หน้าแรก</span>
+        </button>
+        <button onclick="showPage('income-page', this)" class="nav-item flex flex-col items-center flex-1 text-slate-500 transition-all">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+            <span class="text-[10px] mt-1 font-medium">รายได้</span>
+        </button>
+        <button onclick="showPage('info-page', this)" class="nav-item flex flex-col items-center flex-1 text-slate-500 transition-all">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+            <span class="text-[10px] mt-1 font-medium">ความรู้</span>
+        </button>
+        <button onclick="showPage('profile-page', this)" class="nav-item flex flex-col items-center flex-1 text-slate-500 transition-all">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"></path></svg>
+            <span class="text-[10px] mt-1 font-medium">โปรไฟล์</span>
+        </button>
+    </nav>
+
+    <script>
+        const months = ['มกราคม', 'กุมภาพันธ์', 'มีนาคม', 'เมษายน', 'พฤษภาคม', 'มิถุนายน', 'กรกฎาคม', 'สิงหาคม', 'กันยายน', 'ตุลาคม', 'พฤศจิกายน', 'ธันวาคม'];
+
+        function showPage(pageId, btn) {
+            document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+            document.querySelectorAll('.nav-item').forEach(b => {
+                b.classList.remove('active', 'text-indigo-400');
+                b.classList.add('text-slate-500');
+            });
+            
+            document.getElementById(pageId).classList.add('active');
+            btn.classList.add('active');
+            btn.classList.remove('text-slate-500');
+        }
+
+        window.onload = function() {
+            const container = document.getElementById('monthly-inputs-container');
+            const savedMonthly = JSON.parse(localStorage.getItem('monthlyIncome')) || Array(12).fill(0);
+            const savedDeduction = localStorage.getItem('deduction') || 0;
+            const savedName = localStorage.getItem('userName') || 'คุณผู้ใช้งาน';
+
+            document.getElementById('deduction').value = savedDeduction;
+            document.getElementById('display-name').innerText = savedName;
+
+            months.forEach((month, i) => {
+                const div = document.createElement('div');
+                div.className = "flex justify-between items-center p-5";
+                div.innerHTML = `
+                    <span class="text-slate-600 font-medium">${month}</span>
+                    <div class="flex items-center gap-2 bg-slate-50 px-4 py-2 rounded-xl">
+                        <span class="text-slate-400 text-xs">฿</span>
+                        <input type="number" value="${savedMonthly[i] || ''}" oninput="updateMonthlyData(${i}, this.value)" 
+                            class="w-24 text-right bg-transparent outline-none text-indigo-600 font-bold placeholder-slate-300" placeholder="0">
+                    </div>
+                `;
+                container.appendChild(div);
+            });
+            updateTotal();
+        };
+
+        function updateMonthlyData(index, value) {
+            let savedMonthly = JSON.parse(localStorage.getItem('monthlyIncome')) || Array(12).fill(0);
+            savedMonthly[index] = Number(value);
+            localStorage.setItem('monthlyIncome', JSON.stringify(savedMonthly));
+            updateTotal();
+        }
+
+        function updateTotal() {
+            const savedMonthly = JSON.parse(localStorage.getItem('monthlyIncome')) || Array(12).fill(0);
+            const total = savedMonthly.reduce((a, b) => a + b, 0);
+            document.getElementById('total-monthly').innerText = total.toLocaleString();
+            document.getElementById('annual-income').value = total;
+            document.getElementById('profile-salary').innerText = total.toLocaleString() + ' บาท';
+            calculateTax();
+        }
+
+        function calculateTax() {
+            const income = Number(document.getElementById('annual-income').value) || 0;
+            const deduction = Number(document.getElementById('deduction').value) || 0;
+            localStorage.setItem('deduction', deduction);
+            
+            let netIncome = income - deduction;
+            let tax = 0;
+
+            const brackets = [
+                { limit: 150000, rate: 0 },
+                { limit: 300000, rate: 0.05 },
+                { limit: 500000, rate: 0.10 },
+                { limit: 750000, rate: 0.15 },
+                { limit: 1000000, rate: 0.20 },
+                { limit: 2000000, rate: 0.25 },
+                { limit: 5000000, rate: 0.30 },
+                { limit: Infinity, rate: 0.35 }
+            ];
+
+            let prevLimit = 0;
+            for (let b of brackets) {
+                if (netIncome > prevLimit) {
+                    let taxableInThisBracket = Math.min(netIncome, b.limit) - prevLimit;
+                    tax += taxableInThisBracket * b.rate;
+                    prevLimit = b.limit;
+                } else break;
+            }
+
+            const res = tax.toLocaleString(undefined, {minimumFractionDigits: 2});
+            document.getElementById('tax-result').innerText = res;
+            document.getElementById('profile-tax').innerText = res + ' บาท';
+        }
+
+        function editName() {
+            const n = prompt("กรุณาใส่ชื่อของคุณ:", document.getElementById('display-name').innerText);
+            if (n) {
+                document.getElementById('display-name').innerText = n;
+                localStorage.setItem('userName', n);
+            }
+        }
+
+        function clearData() {
+            if (confirm("คุณแน่ใจใช่ไหมที่จะลบข้อมูลทั้งหมด? ข้อมูลที่บันทึกไว้จะหายไปทันที")) {
+                localStorage.clear();
+                location.reload();
+            }
+        }
+    </script>
+</body>
+</html>
